@@ -9,17 +9,20 @@ import {
   TextInput,
   View,
 } from 'react-native'
-
-interface Task {
-  id: string
-  description: string
-  createdAt: number
-  completed: boolean
-}
+import { TaskItem } from '@/components/TaskItem'
+import { EmptyState } from '@/components/EmptyState'
+import { Task } from '@/types/task'
 
 export default function HomeScreen() {
   const [tasks, setTasks] = useState<Task[]>([])
   const [inputValue, setInputValue] = useState<string>('')
+
+  const newTask = (description: string): Task => ({
+    id: Date.now().toString() + Math.random().toString(36).substr(2, 9),
+    description,
+    createdAt: Date.now(),
+    completed: false,
+  })
 
   const handleAddTask = () => {
     const trimmedValue = inputValue.trim()
@@ -28,32 +31,10 @@ export default function HomeScreen() {
       return
     }
 
-    const newTask: Task = {
-      id: Date.now().toString() + Math.random().toString(36).substr(2, 9),
-      description: trimmedValue,
-      createdAt: Date.now(),
-      completed: false,
-    }
-
-    setTasks(prev => [newTask, ...prev])
+    setTasks(prev => [newTask(trimmedValue), ...prev])
     setInputValue('')
     Keyboard.dismiss()
   }
-
-  const renderTask = ({ item }: { item: Task }) => (
-    <View style={styles.taskItem}>
-      <Text style={styles.taskText}>{item.description}</Text>
-    </View>
-  )
-
-  const renderEmptyState = () => (
-    <View style={styles.emptyStateContainer}>
-      <Text style={styles.emptyStateText}>No tasks yet</Text>
-      <Text style={styles.emptyStateSubtext}>
-        Add your first task above to get started!
-      </Text>
-    </View>
-  )
 
   return (
     <View style={styles.container}>
@@ -78,11 +59,11 @@ export default function HomeScreen() {
       </View>
 
       {tasks.length === 0 ? (
-        renderEmptyState()
+        <EmptyState />
       ) : (
         <FlatList
           data={tasks}
-          renderItem={renderTask}
+          renderItem={({ item }) => <TaskItem item={item} />}
           keyExtractor={item => item.id}
           style={styles.taskList}
         />
@@ -136,34 +117,5 @@ const styles = StyleSheet.create({
   },
   taskList: {
     flex: 1,
-  },
-  taskItem: {
-    padding: 16,
-    backgroundColor: colors.surface,
-    borderRadius: 8,
-    marginBottom: 8,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  taskText: {
-    fontSize: 16,
-    color: colors.text,
-  },
-  emptyStateContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingTop: 60,
-  },
-  emptyStateText: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: colors.textSecondary,
-    marginBottom: 8,
-  },
-  emptyStateSubtext: {
-    fontSize: 16,
-    color: colors.textTertiary,
-    textAlign: 'center',
   },
 })
