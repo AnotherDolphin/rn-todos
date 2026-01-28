@@ -1,14 +1,13 @@
-import { ThemedText } from '@/components/themed-text'
-import { ThemedView } from '@/components/themed-view'
-import { useColorScheme } from '@/hooks/use-color-scheme'
-import { useThemeColor } from '@/hooks/use-theme-color'
+import { colors } from '@/constants/colors'
 import { useState } from 'react'
 import {
   FlatList,
   Keyboard,
   Pressable,
   StyleSheet,
+  Text,
   TextInput,
+  View,
 } from 'react-native'
 
 interface Task {
@@ -21,12 +20,6 @@ interface Task {
 export default function HomeScreen() {
   const [tasks, setTasks] = useState<Task[]>([])
   const [inputValue, setInputValue] = useState<string>('')
-  const colorScheme = useColorScheme()
-
-  const textColor = useThemeColor({}, 'text')
-  const iconColor = useThemeColor({}, 'icon')
-  const tintColor = useThemeColor({}, 'tint')
-  const backgroundColor = useThemeColor({}, 'background')
 
   const handleAddTask = () => {
     const trimmedValue = inputValue.trim()
@@ -48,63 +41,41 @@ export default function HomeScreen() {
   }
 
   const renderTask = ({ item }: { item: Task }) => (
-    <ThemedView style={styles.taskItem}>
-      <ThemedText>{item.description}</ThemedText>
-    </ThemedView>
+    <View style={styles.taskItem}>
+      <Text style={styles.taskText}>{item.description}</Text>
+    </View>
   )
 
   const renderEmptyState = () => (
-    <ThemedView style={styles.emptyStateContainer}>
-      <ThemedText type='subtitle' style={styles.emptyStateText}>
-        No tasks yet
-      </ThemedText>
-      <ThemedText style={styles.emptyStateSubtext}>
+    <View style={styles.emptyStateContainer}>
+      <Text style={styles.emptyStateText}>No tasks yet</Text>
+      <Text style={styles.emptyStateSubtext}>
         Add your first task above to get started!
-      </ThemedText>
-    </ThemedView>
+      </Text>
+    </View>
   )
 
   return (
-    <ThemedView style={styles.container}>
-      <ThemedView style={styles.header}>
-        <ThemedText type='title'>My Tasks</ThemedText>
-      </ThemedView>
+    <View style={styles.container}>
+      <View style={styles.header}>
+        <Text style={styles.title}>My Tasks</Text>
+      </View>
 
-      <ThemedView style={styles.inputSection}>
+      <View style={styles.inputSection}>
         <TextInput
-          style={[
-            styles.input,
-            {
-              color: textColor,
-              borderColor: iconColor,
-              backgroundColor: backgroundColor,
-            },
-          ]}
+          style={styles.input}
           value={inputValue}
           onChangeText={setInputValue}
           onSubmitEditing={handleAddTask}
           returnKeyType='done'
           blurOnSubmit={true}
           placeholder='What needs to be done?'
-          placeholderTextColor={iconColor}
+          placeholderTextColor={colors.textTertiary}
         />
-        <Pressable
-          style={[
-            styles.addButton,
-            { backgroundColor: tintColor, borderColor: tintColor },
-          ]}
-          onPress={handleAddTask}
-        >
-          <ThemedText
-            style={[
-              styles.addButtonText,
-              { color: colorScheme === 'dark' ? '#11181C' : '#fff' },
-            ]}
-          >
-            Add Task
-          </ThemedText>
+        <Pressable style={styles.addButton} onPress={handleAddTask}>
+          <Text style={styles.addButtonText}>Add Task</Text>
         </Pressable>
-      </ThemedView>
+      </View>
 
       {tasks.length === 0 ? (
         renderEmptyState()
@@ -116,17 +87,23 @@ export default function HomeScreen() {
           style={styles.taskList}
         />
       )}
-    </ThemedView>
+    </View>
   )
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: colors.background,
     padding: 16,
   },
   header: {
     marginBottom: 24,
+  },
+  title: {
+    fontSize: 32,
+    fontWeight: 'bold',
+    color: colors.text,
   },
   inputSection: {
     flexDirection: 'row',
@@ -136,20 +113,24 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     height: 48,
+    backgroundColor: colors.surface,
     borderWidth: 1,
+    borderColor: colors.border,
     borderRadius: 8,
     paddingHorizontal: 16,
     fontSize: 16,
+    color: colors.text,
   },
   addButton: {
     height: 48,
     paddingHorizontal: 20,
+    backgroundColor: colors.primary,
     borderRadius: 8,
     justifyContent: 'center',
     alignItems: 'center',
   },
   addButtonText: {
-    color: '#fff',
+    color: colors.primaryText,
     fontSize: 16,
     fontWeight: '600',
   },
@@ -158,10 +139,15 @@ const styles = StyleSheet.create({
   },
   taskItem: {
     padding: 16,
+    backgroundColor: colors.surface,
     borderRadius: 8,
     marginBottom: 8,
     borderWidth: 1,
-    borderColor: '#e0e0e0',
+    borderColor: colors.border,
+  },
+  taskText: {
+    fontSize: 16,
+    color: colors.text,
   },
   emptyStateContainer: {
     flex: 1,
@@ -170,11 +156,14 @@ const styles = StyleSheet.create({
     paddingTop: 60,
   },
   emptyStateText: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: colors.textSecondary,
     marginBottom: 8,
-    opacity: 0.6,
   },
   emptyStateSubtext: {
-    opacity: 0.5,
+    fontSize: 16,
+    color: colors.textTertiary,
     textAlign: 'center',
   },
 })
