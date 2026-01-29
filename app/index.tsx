@@ -56,7 +56,10 @@ export default function HomeScreen() {
     })
   }
 
-  const hasCompletedTasks = tasks.some(task => task.completed)
+  const needsReordering = tasks.some((task, index) => {
+    // only if there's completed tasks above any uncomplete task
+    return !task.completed && tasks.slice(0, index).some(t => t.completed)
+  })
 
   return (
     <View style={styles.container}>
@@ -91,7 +94,7 @@ export default function HomeScreen() {
         />
       )}
 
-      {hasCompletedTasks && (
+      {needsReordering && (
         <MoveCompletedButton onPress={handleMoveCompletedToBottom} />
       )}
     </View>
