@@ -1,5 +1,5 @@
 import { colors } from '@/constants/colors'
-import { useState, useMemo } from 'react'
+import { useState } from 'react'
 import {
   FlatList,
   Keyboard,
@@ -11,6 +11,7 @@ import {
 } from 'react-native'
 import { TaskItem } from '@/components/TaskItem'
 import { EmptyState } from '@/components/EmptyState'
+import { MoveCompletedButton } from '@/components/MoveCompletedButton'
 import { Task } from '@/types/task'
 
 export default function HomeScreen() {
@@ -47,16 +48,15 @@ export default function HomeScreen() {
     setTasks(prev => prev.filter(task => task.id !== taskId))
   }
 
-  const sortedTasks = useMemo(() => {
-    return [...tasks].sort((a, b) => {
-      // Incomplete tasks first
-      if (a.completed !== b.completed) {
-        return a.completed ? 1 : -1
-      }
-      // Then by creation time (newest first)
-      return b.createdAt - a.createdAt
+  const handleMoveCompletedToBottom = () => {
+    setTasks(prev => {
+      const incomplete = prev.filter(task => !task.completed)
+      const completed = prev.filter(task => task.completed)
+      return [...incomplete, ...completed]
     })
-  }, [tasks])
+  }
+
+  const hasCompletedTasks = tasks.some(task => task.completed)
 
   return (
     <View style={styles.container}>
@@ -84,11 +84,15 @@ export default function HomeScreen() {
         <EmptyState />
       ) : (
         <FlatList
-          data={sortedTasks}
+          data={tasks}
           renderItem={({ item }) => <TaskItem item={item} markAsComplete={handleTaskComplete} onDelete={handleDeleteTask} />}
           keyExtractor={item => item.id}
           style={styles.taskList}
         />
+      )}
+
+      {hasCompletedTasks && (
+        <MoveCompletedButton onPress={handleMoveCompletedToBottom} />
       )}
     </View>
   )
