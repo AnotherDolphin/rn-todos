@@ -1,7 +1,6 @@
 import { colors } from '@/constants/colors'
 import { useState } from 'react'
 import {
-  FlatList,
   Keyboard,
   Pressable,
   StyleSheet,
@@ -9,9 +8,8 @@ import {
   TextInput,
   View,
 } from 'react-native'
-import { TaskItem } from '@/components/TaskItem'
+import { TaskList } from '@/components/TaskList'
 import { EmptyState } from '@/components/EmptyState'
-import { MoveCompletedButton } from '@/components/MoveCompletedButton'
 import { Task } from '@/types/task'
 
 export default function HomeScreen() {
@@ -56,11 +54,6 @@ export default function HomeScreen() {
     })
   }
 
-  const needsReordering = tasks.some((task, index) => {
-    // only if there's completed tasks above any uncomplete task
-    return !task.completed && tasks.slice(0, index).some(t => t.completed)
-  })
-
   return (
     <View style={styles.container}>
       <View style={styles.header}>
@@ -86,16 +79,12 @@ export default function HomeScreen() {
       {tasks.length === 0 ? (
         <EmptyState />
       ) : (
-        <FlatList
-          data={tasks}
-          renderItem={({ item }) => <TaskItem item={item} markAsComplete={handleTaskComplete} onDelete={handleDeleteTask} />}
-          keyExtractor={item => item.id}
-          style={styles.taskList}
+        <TaskList
+          tasks={tasks}
+          onMarkComplete={handleTaskComplete}
+          onDelete={handleDeleteTask}
+          onMoveToBottom={handleMoveCompletedToBottom}
         />
-      )}
-
-      {needsReordering && (
-        <MoveCompletedButton onPress={handleMoveCompletedToBottom} />
       )}
     </View>
   )
@@ -143,8 +132,5 @@ const styles = StyleSheet.create({
     color: colors.primaryText,
     fontSize: 16,
     fontWeight: '600',
-  },
-  taskList: {
-    flex: 1,
   },
 })
