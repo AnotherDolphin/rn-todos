@@ -1,21 +1,36 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { colors } from '@/constants/colors';
 import { Task } from '@/types/task';
+import { Checkbox } from './Checkbox';
 
 interface TaskItemProps {
   item: Task;
+  markAsComplete: (id: string) => void;
 }
 
-export function TaskItem({ item }: TaskItemProps) {
+export function TaskItem({ item, markAsComplete }: TaskItemProps) {
   return (
     <View style={styles.taskItem}>
-      <Text style={styles.taskText}>{item.description}</Text>
+      <Checkbox
+        checked={item.completed}
+        onToggle={() => markAsComplete(item.id)}
+      />
+      <Text
+        style={[
+          styles.taskText,
+          item.completed && styles.taskTextCompleted,
+        ]}
+      >
+        {item.description}
+      </Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   taskItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
     padding: 16,
     backgroundColor: colors.surface,
     borderRadius: 8,
@@ -24,7 +39,13 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   taskText: {
+    flex: 1,
     fontSize: 16,
     color: colors.text,
+  },
+  taskTextCompleted: {
+    textDecorationLine: 'line-through',
+    opacity: 0.6,
+    color: colors.textSecondary,
   },
 });

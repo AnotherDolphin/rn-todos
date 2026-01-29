@@ -36,6 +36,16 @@ export default function HomeScreen() {
     Keyboard.dismiss()
   }
 
+  const handleTaskComplete = (taskId: string) => {
+    setTasks(prev =>
+      prev.map(task =>
+        task.id === taskId
+          ? { ...task, completed: !task.completed }
+          : task
+      )
+    )
+  }
+
   return (
     <View style={styles.container}>
       <View style={styles.header}>
@@ -63,7 +73,7 @@ export default function HomeScreen() {
       ) : (
         <FlatList
           data={tasks}
-          renderItem={({ item }) => <TaskItem item={item} />}
+          renderItem={({ item }) => <TaskItem item={item} markAsComplete={handleTaskComplete} />}
           keyExtractor={item => item.id}
           style={styles.taskList}
         />
