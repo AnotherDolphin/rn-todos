@@ -11,7 +11,7 @@ interface TaskItemProps {
 
 export function TaskItem({ item, markAsComplete, onDelete }: TaskItemProps) {
   return (
-    <View style={styles.taskItem}>
+    <View style={[styles.taskItem, item.completed && styles.taskItemCompleted]}>
       <Checkbox
         checked={item.completed}
         onToggle={() => markAsComplete(item.id)}
@@ -41,6 +41,11 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     borderWidth: 1,
     borderColor: colors.border,
+  },
+  taskItemCompleted: {
+    backgroundColor: colors.background,
+    borderColor: colors.borderLight,
+    opacity: 0.7,
   },
   taskText: {
     flex: 1,
