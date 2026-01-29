@@ -26,10 +26,7 @@ export default function HomeScreen() {
 
   const handleAddTask = () => {
     const trimmedValue = inputValue.trim()
-
-    if (!trimmedValue) {
-      return
-    }
+    if (!trimmedValue) return
 
     setTasks(prev => [newTask(trimmedValue), ...prev])
     setInputValue('')
@@ -44,6 +41,10 @@ export default function HomeScreen() {
           : task
       )
     )
+  }
+
+  const handleDeleteTask = (taskId: string) => {
+    setTasks(prev => prev.filter(task => task.id !== taskId))
   }
 
   return (
@@ -73,7 +74,7 @@ export default function HomeScreen() {
       ) : (
         <FlatList
           data={tasks}
-          renderItem={({ item }) => <TaskItem item={item} markAsComplete={handleTaskComplete} />}
+          renderItem={({ item }) => <TaskItem item={item} markAsComplete={handleTaskComplete} onDelete={handleDeleteTask} />}
           keyExtractor={item => item.id}
           style={styles.taskList}
         />

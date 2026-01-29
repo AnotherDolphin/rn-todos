@@ -1,14 +1,15 @@
-import { StyleSheet, Text, View } from 'react-native';
-import { colors } from '@/constants/colors';
-import { Task } from '@/types/task';
-import { Checkbox } from './Checkbox';
+import { StyleSheet, Text, View, Image, Pressable } from 'react-native'
+import { colors } from '@/constants/colors'
+import { Task } from '@/types/task'
+import { Checkbox } from './Checkbox'
 
 interface TaskItemProps {
-  item: Task;
-  markAsComplete: (id: string) => void;
+  item: Task
+  markAsComplete: (id: string) => void
+  onDelete: (id: string) => void
 }
 
-export function TaskItem({ item, markAsComplete }: TaskItemProps) {
+export function TaskItem({ item, markAsComplete, onDelete }: TaskItemProps) {
   return (
     <View style={styles.taskItem}>
       <Checkbox
@@ -16,15 +17,18 @@ export function TaskItem({ item, markAsComplete }: TaskItemProps) {
         onToggle={() => markAsComplete(item.id)}
       />
       <Text
-        style={[
-          styles.taskText,
-          item.completed && styles.taskTextCompleted,
-        ]}
+        style={[styles.taskText, item.completed && styles.taskTextCompleted]}
       >
         {item.description}
       </Text>
+      <Pressable onPress={() => onDelete(item.id)} >
+        <Image
+          source={require('@/assets/images/delete.png')}
+          style={styles.deleteIcon}
+        />
+      </Pressable>
     </View>
-  );
+  )
 }
 
 const styles = StyleSheet.create({
@@ -48,4 +52,9 @@ const styles = StyleSheet.create({
     opacity: 0.6,
     color: colors.textSecondary,
   },
-});
+  deleteIcon: {
+    width: 24,
+    height: 24,
+    opacity: 0.6,
+  },
+})
