@@ -1,5 +1,5 @@
 import { colors } from '@/constants/colors'
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import {
   FlatList,
   Keyboard,
@@ -47,6 +47,17 @@ export default function HomeScreen() {
     setTasks(prev => prev.filter(task => task.id !== taskId))
   }
 
+  const sortedTasks = useMemo(() => {
+    return [...tasks].sort((a, b) => {
+      // Incomplete tasks first
+      if (a.completed !== b.completed) {
+        return a.completed ? 1 : -1
+      }
+      // Then by creation time (newest first)
+      return b.createdAt - a.createdAt
+    })
+  }, [tasks])
+
   return (
     <View style={styles.container}>
       <View style={styles.header}>
@@ -73,7 +84,7 @@ export default function HomeScreen() {
         <EmptyState />
       ) : (
         <FlatList
-          data={tasks}
+          data={sortedTasks}
           renderItem={({ item }) => <TaskItem item={item} markAsComplete={handleTaskComplete} onDelete={handleDeleteTask} />}
           keyExtractor={item => item.id}
           style={styles.taskList}
